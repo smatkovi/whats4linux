@@ -174,7 +174,13 @@ export function ChatInput({
   const [attachMenuOpen, setAttachMenuOpen] = useState(false)
   const [pollOpen, setPollOpen] = useState(false)
   const [contactOpen, setContactOpen] = useState(false)
-  const [fileAccept, setFileAccept] = useState("image/*,video/*,audio/*,.pdf,.doc,.docx")
+  // What the hidden file input offers. "Document" must not set a filter at
+  // all: WebKitGTK turns accept="*/*" into a GTK filter that matches no file,
+  // so the picker showed only folders.
+  const [filePicker, setFilePicker] = useState<{ accept: string; kind: "media" | "document" }>({
+    accept: "image/*,video/*",
+    kind: "media",
+  })
   const [showSuggestions, setShowSuggestions] = useState(false)
   const [mentionAvatars, setMentionAvatars] = useState<Record<string, string>>({})
   const [loadingAvatars, setLoadingAvatars] = useState<Record<string, boolean>>({})
@@ -534,21 +540,21 @@ export function ChatInput({
                       {
                         label: "📷 Photos & videos",
                         act: () => {
-                          setFileAccept("image/*,video/*")
+                          setFilePicker({ accept: "image/*,video/*", kind: "media" })
                           setTimeout(() => fileInputRef.current?.click(), 0)
                         },
                       },
                       {
                         label: "📄 Document",
                         act: () => {
-                          setFileAccept("*/*")
+                          setFilePicker({ accept: "", kind: "document" })
                           setTimeout(() => fileInputRef.current?.click(), 0)
                         },
                       },
                       {
                         label: "🎵 Audio",
                         act: () => {
-                          setFileAccept("audio/*")
+                          setFilePicker({ accept: "audio/*", kind: "media" })
                           setTimeout(() => fileInputRef.current?.click(), 0)
                         },
                       },
@@ -578,7 +584,8 @@ export function ChatInput({
             ref={fileInputRef}
             onChange={onFileSelect}
             className="hidden"
-            accept={fileAccept}
+            accept={filePicker.accept || undefined}
+            data-picker={filePicker.kind}
           />
         </div>
 

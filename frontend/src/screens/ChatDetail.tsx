@@ -897,8 +897,8 @@ export function ChatDetail({ chatId, chatName, chatAvatar, onBack }: ChatDetailP
             if (file) {
               setSelectedFile(file)
               setPastedImage(null)
-              // The "Document" entry opens the picker with accept="*/*".
-              setSelectedFileType(classifyAttachment(file, input.accept === "*/*"))
+              // Files picked through the "Document" entry are sent as documents.
+              setSelectedFileType(classifyAttachment(file, input.dataset.picker === "document"))
             }
             // Allow picking the same file again later.
             input.value = ""
