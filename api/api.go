@@ -653,6 +653,13 @@ func (a *Api) mainEventHandler(evt any) {
 			log.Println("Messages DB migration completed successfully")
 			runtime.EventsEmit(a.ctx, "wa:chat_list_refresh")
 		}
+	case *events.UndecryptableMessage:
+		// whatsmeow has already asked the sender (and, with
+		// AutomaticMessageRerequestFromPhone, the phone) to resend it; the
+		// resent copy arrives as a normal *events.Message. Log it so a
+		// missing message can be traced.
+		log.Printf("[messages] could not decrypt %s in %s from %s (unavailable=%v type=%q mode=%q); resend requested",
+			v.Info.ID, v.Info.Chat, v.Info.Sender, v.IsUnavailable, v.UnavailableType, v.DecryptFailMode)
 	case *events.HistorySync:
 		// whatsmeow delivers past conversations here after linking. Reuse the
 		// same storage path as live messages so chats/history populate the UI.

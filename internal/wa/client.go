@@ -21,5 +21,10 @@ func NewClient(ctx context.Context, container *sqlstore.Container) *whatsmeow.Cl
 	// events (whatsmeow drops them unless the flag is set), so archive/pin/
 	// mute state synced from the phone would never reach our handlers.
 	cli.EmitAppStateEventsOnFullSync = true
+	// A message this device cannot decrypt is otherwise lost whenever the
+	// sender's retry does not arrive (sender offline, session changed).
+	// WhatsApp Web then asks the user's own phone to resend it; whatsmeow
+	// does the same only with this flag.
+	cli.AutomaticMessageRerequestFromPhone = true
 	return cli
 }

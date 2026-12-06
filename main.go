@@ -21,6 +21,7 @@ var (
 )
 
 func main() {
+	teeOutputToLogFile()
 	os.Exit(runMain(os.Args, run))
 }
 
